@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless'
+import { createHash } from 'crypto'
 import { hashPassword } from './auth'
 
 // ─── Connection ────────────────────────────────────────────────────────────
@@ -14,8 +15,61 @@ export function getDb() {
 }
 
 // ─── Init ──────────────────────────────────────────────────────────────────
+//
+// initDb() era chamado a cada página aberta (componente InitDb → /api/init) e
+// rodava todas as ~76 instruções de criação/migração toda vez. Agora:
+//  1. Em memória: cada instância do servidor executa no máximo uma vez
+//     (pedidos simultâneos aguardam a mesma promessa).
+//  2. No banco: a versão do schema é o hash do código de executarMigracoes().
+//     Se o banco já está nessa versão, uma instância nova faz 1 consulta e pula
+//     o resto. Qualquer mudança no código das migrações muda o hash e elas rodam
+//     de novo sozinhas — não há número de versão para lembrar de atualizar.
 
-export async function initDb(): Promise<void> {
+let inicializacao: Promise<void> | null = null
+
+export function initDb(): Promise<void> {
+  if (!inicializacao) {
+    // Em caso de erro, libera para a próxima chamada tentar de novo
+    inicializacao = garantirSchema().catch(e => { inicializacao = null; throw e })
+  }
+  return inicializacao
+}
+
+function versaoSchema(): string {
+  return createHash('sha256').update(executarMigracoes.toString()).digest('hex').slice(0, 16)
+}
+
+async function garantirSchema(): Promise<void> {
+  const sql = getDb()
+  const versao = versaoSchema()
+
+  let versaoNoBanco: string | null = null
+  try {
+    const rows = await sql`SELECT versao FROM schema_versao WHERE id = 1`
+    versaoNoBanco = (rows[0] as { versao: string } | undefined)?.versao ?? null
+  } catch (e) {
+    // 42P01 = tabela não existe (primeira execução com este controle)
+    if ((e as { code?: string })?.code !== '42P01') throw e
+  }
+  if (versaoNoBanco === versao) return
+
+  await executarMigracoes()
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS schema_versao (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      versao VARCHAR(64) NOT NULL,
+      aplicado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
+  await sql`
+    INSERT INTO schema_versao (id, versao) VALUES (1, ${versao})
+    ON CONFLICT (id) DO UPDATE SET versao = EXCLUDED.versao, aplicado_em = NOW()
+  `
+}
+
+/** Todas as criações/migrações. Precisam ser idempotentes (IF NOT EXISTS etc.). */
+async function executarMigracoes(): Promise<void> {
   const sql = getDb()
 
   // ── Secretaria tables ──
