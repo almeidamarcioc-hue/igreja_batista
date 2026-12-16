@@ -1,33 +1,24 @@
-'use client'
+import ModuloShell, { GrupoMenu } from './ModuloShell'
 
-import { useState } from 'react'
-import FinanceiroSidebar from '@/components/FinanceiroSidebar'
+const NAV: GrupoMenu[] = [
+  { itens: [{ href: '/financeiro', icon: '📊', label: 'Dashboard' }] },
+  {
+    titulo: 'Lançamentos',
+    itens: [
+      { href: '/financeiro/receitas', icon: '⬆️', label: 'Receitas' },
+      { href: '/financeiro/despesas', icon: '⬇️', label: 'Despesas' },
+    ],
+  },
+  {
+    titulo: 'Cadastros',
+    itens: [
+      { href: '/financeiro/contas', icon: '🏦', label: 'Contas' },
+      { href: '/financeiro/ministerios', icon: '⛪', label: 'Ministérios' },
+    ],
+  },
+  { titulo: 'Análise', itens: [{ href: '/financeiro/relatorios', icon: '📈', label: 'Relatórios' }] },
+]
 
 export default function FinanceiroShell({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-
-  return (
-    <>
-      <FinanceiroSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      <div
-        className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center px-4 h-14"
-        style={{ backgroundColor: '#002347', borderBottom: '2px solid #C5A059' }}
-      >
-        <button
-          onClick={() => setSidebarOpen(true)}
-          style={{ color: '#C5A059' }}
-          className="text-2xl leading-none mr-3"
-          aria-label="Abrir menu"
-        >
-          ☰
-        </button>
-        <span style={{ color: '#C5A059' }} className="text-base font-bold tracking-wide">Financeiro IBTM</span>
-      </div>
-
-      <main className="md:pl-64 min-h-screen" style={{ backgroundColor: '#f0f2f5' }}>
-        <div className="pt-14 md:pt-0 p-4 md:p-6">{children}</div>
-      </main>
-    </>
-  )
+  return <ModuloShell titulo="Financeiro" icone="💰" accent="#34D399" nav={NAV}>{children}</ModuloShell>
 }

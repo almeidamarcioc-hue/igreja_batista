@@ -1,33 +1,25 @@
-'use client'
+import ModuloShell, { GrupoMenu } from './ModuloShell'
 
-import { useState } from 'react'
-import SecretariaSidebar from '@/components/SecretariaSidebar'
+const NAV: GrupoMenu[] = [
+  {
+    itens: [
+      { href: '/secretaria', icon: '🏠', label: 'Dashboard' },
+      { href: '/secretaria/agendamentos/novo', icon: '➕', label: 'Novo Agendamento' },
+      { href: '/secretaria/agenda/pastores', icon: '📅', label: 'Agenda dos Pastores' },
+    ],
+  },
+  {
+    titulo: 'Cadastros',
+    itens: [
+      { href: '/secretaria/cadastros/fieis', icon: '🙍', label: 'Fiéis' },
+      { href: '/secretaria/cadastros/pastores', icon: '👤', label: 'Pastores' },
+      { href: '/secretaria/cadastros/servos-facilitadores', icon: '🤝', label: 'Servos Facilitadores' },
+      { href: '/secretaria/cadastros/motivos-oracao', icon: '🙏', label: 'Motivos de Oração' },
+    ],
+  },
+  { titulo: 'Ajustes', itens: [{ href: '/secretaria/configuracoes', icon: '⚙️', label: 'Config. Secretaria' }] },
+]
 
 export default function SecretariaShell({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-
-  return (
-    <>
-      <SecretariaSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      <div
-        className="md:hidden fixed top-0 left-0 right-0 z-30 flex items-center px-4 h-14"
-        style={{ backgroundColor: '#002347', borderBottom: '2px solid #C5A059' }}
-      >
-        <button
-          onClick={() => setSidebarOpen(true)}
-          style={{ color: '#C5A059' }}
-          className="text-2xl leading-none mr-3"
-          aria-label="Abrir menu"
-        >
-          ☰
-        </button>
-        <span style={{ color: '#C5A059' }} className="text-base font-bold tracking-wide">Secretaria IBTM</span>
-      </div>
-
-      <main className="md:pl-64 min-h-screen" style={{ backgroundColor: '#f0f2f5' }}>
-        <div className="pt-14 md:pt-0 p-4 md:p-6">{children}</div>
-      </main>
-    </>
-  )
+  return <ModuloShell titulo="Secretaria" icone="⛪" accent="#C5A059" nav={NAV}>{children}</ModuloShell>
 }

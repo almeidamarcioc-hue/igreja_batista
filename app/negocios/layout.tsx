@@ -2,12 +2,16 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { verifySessionToken, COOKIE_NAME } from '@/lib/session'
 import { getUsuario } from '@/lib/db'
-import ModuloShell from '@/components/ModuloShell'
+import ModuloShell, { GrupoMenu } from '@/components/ModuloShell'
 
-const NAV = [
-  { href: '/negocios', icon: '🏪', label: 'Empresas e Serviços' },
-  { href: '/negocios/vagas', icon: '💼', label: 'Vagas de Emprego' },
-  { href: '/conecta', icon: '🔗', label: 'Ver página dos membros', externo: true },
+const NAV: GrupoMenu[] = [
+  {
+    itens: [
+      { href: '/negocios', icon: '🏪', label: 'Empresas e Serviços' },
+      { href: '/negocios/vagas', icon: '💼', label: 'Vagas de Emprego' },
+    ],
+  },
+  { titulo: 'Membros', itens: [{ href: '/conecta', icon: '🔗', label: 'Ver página dos membros', externo: true }] },
 ]
 
 export default async function NegociosLayout({ children }: { children: React.ReactNode }) {
@@ -25,5 +29,5 @@ export default async function NegociosLayout({ children }: { children: React.Rea
     redirect('/')
   }
 
-  return <ModuloShell titulo="Negócios" nav={NAV}>{children}</ModuloShell>
+  return <ModuloShell titulo="Negócios e Vagas" icone="🤝" accent="#2DD4BF" nav={NAV}>{children}</ModuloShell>
 }
