@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { requireModule, unauthorized } from '@/lib/guard'
 import {
   getSaldoPorConta,
   getCobertura30Dias,
@@ -6,7 +7,9 @@ import {
 } from '@/lib/financeiro'
 
 // GET /api/financeiro/dashboard - Dados do dashboard
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const [saldoPorConta, cobertura, saudeMinisterios] = await Promise.all([
       getSaldoPorConta(),

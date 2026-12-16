@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { requireModule, unauthorized } from '@/lib/guard'
 import {
   getContas,
   getConta,
@@ -9,7 +10,9 @@ import {
 } from '@/lib/financeiro'
 
 // GET /api/financeiro/contas - Listar todas as contas
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const { searchParams } = new URL(req.url)
     const ministerioId = searchParams.get('ministerioId')
@@ -29,7 +32,9 @@ export async function GET(req: Request) {
 }
 
 // POST /api/financeiro/contas - Criar conta
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const dados = await req.json()
     const id = await criarConta(dados)

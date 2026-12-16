@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { requireModule, unauthorized } from '@/lib/guard'
 import {
   getContaReceber,
   updateContaReceber,
@@ -6,7 +7,9 @@ import {
 } from '@/lib/financeiro'
 
 // GET /api/financeiro/contas-receber/[id]
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const { id: idStr } = await params
     const id = parseInt(idStr)
@@ -24,7 +27,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 // PUT /api/financeiro/contas-receber/[id]
-export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const { id: idStr } = await params
     const id = parseInt(idStr)
@@ -38,7 +43,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 // DELETE /api/financeiro/contas-receber/[id]
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const { id: idStr } = await params
     const id = parseInt(idStr)

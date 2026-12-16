@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { requireModule, unauthorized } from '@/lib/guard'
 import {
   getMinisterios,
   getMinisterio,
@@ -8,7 +9,9 @@ import {
 } from '@/lib/financeiro'
 
 // GET /api/financeiro/ministerios - Listar todos os ministérios
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const ministerios = await getMinisterios()
     return NextResponse.json(ministerios)
@@ -19,7 +22,9 @@ export async function GET() {
 }
 
 // POST /api/financeiro/ministerios - Criar ministério
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  if (!(await requireModule(req, 'financeiro'))) return unauthorized()
+
   try {
     const dados = await req.json()
     const id = await criarMinisterio(dados)
