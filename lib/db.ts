@@ -575,9 +575,69 @@ export async function initDb(): Promise<void> {
       UNIQUE(area_id, passo_id)
     )
   `
+
+  // ── Eventos ──
+  // Ministérios de apoio são uma tabela própria: a tabela `ministerios` é do
+  // Financeiro (centros de custo) e misturar Datashow/Iluminação lá poluiria
+  // o dashboard financeiro.
+  await sql`
+    CREATE TABLE IF NOT EXISTS ministerios_apoio (
+      id SERIAL PRIMARY KEY,
+      nome VARCHAR(100) NOT NULL UNIQUE,
+      descricao TEXT DEFAULT '',
+      ativo BOOLEAN NOT NULL DEFAULT TRUE,
+      data_criacao TIMESTAMPTZ DEFAULT NOW()
+    )
+  `
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS eventos (
+      id SERIAL PRIMARY KEY,
+      nome VARCHAR(200) NOT NULL,
+      descricao TEXT DEFAULT '',
+      data_inicio DATE NOT NULL,
+      data_fim DATE,
+      hora_inicio VARCHAR(5) DEFAULT '',
+      hora_fim VARCHAR(5) DEFAULT '',
+      local VARCHAR(200) DEFAULT '',
+      responsavel_nome VARCHAR(150) NOT NULL,
+      responsavel_telefone VARCHAR(20) DEFAULT '',
+      status VARCHAR(20) NOT NULL DEFAULT 'planejado' CHECK (status IN ('planejado', 'confirmado', 'cancelado')),
+      observacoes TEXT DEFAULT '',
+      criado_por_usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+      data_criacao TIMESTAMPTZ DEFAULT NOW(),
+      data_atualizacao TIMESTAMPTZ DEFAULT NOW()
+    )
+  `
+  await sql`CREATE INDEX IF NOT EXISTS idx_eventos_data_inicio ON eventos (data_inicio)`
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS evento_ministerios_apoio (
+      evento_id INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+      ministerio_apoio_id INTEGER NOT NULL REFERENCES ministerios_apoio(id) ON DELETE RESTRICT,
+      observacao TEXT DEFAULT '',
+      PRIMARY KEY (evento_id, ministerio_apoio_id)
+    )
+  `
+
+  const apoioExistentes = await sql`SELECT COUNT(*) AS cnt FROM ministerios_apoio`
+  if (Number((apoioExistentes[0] as { cnt: string }).cnt) === 0) {
+    await sql`
+      INSERT INTO ministerios_apoio (nome, descricao) VALUES
+        ('Comunicação', 'Divulgação, artes e redes sociais'),
+        ('Filmagem', 'Captação de vídeo do evento'),
+        ('Fotografia', 'Cobertura fotográfica'),
+        ('Iluminação', 'Operação de luz'),
+        ('Datashow', 'Projeção de letras, slides e vídeos'),
+        ('Som', 'Mix e operação de áudio'),
+        ('Transmissão', 'Transmissão ao vivo'),
+        ('Recepção', 'Acolhimento das pessoas')
+      ON CONFLICT (nome) DO NOTHING
+    `
+  }
 }
 
-// ─── Pastores ──────────────────────────────────────────────────────────────
+// ─── Pastores──────────────────────────────────────────────────────────────
 
 export async function getPastores() {
   const sql = getDb()

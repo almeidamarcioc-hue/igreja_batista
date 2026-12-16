@@ -44,6 +44,7 @@ const MODULOS_PERM = [
   { key: 'educacional', label: 'Educacional' },
   { key: 'financeiro', label: 'Financeiro' },
   { key: 'comunicacao', label: 'Comunicação' },
+  { key: 'eventos', label: 'Eventos' },
 ]
 
 const AREAS_COMUNICACAO = [
@@ -75,18 +76,35 @@ function permLabel(perm: string): string {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const MODULOS_OPTS = [
-  { value: '*', label: 'Todos os módulos' },
-  { value: 'secretaria', label: 'Secretaria' },
-  { value: 'educacional', label: 'Educacional' },
-  { value: 'financeiro', label: 'Financeiro' },
-  { value: 'comunicacao', label: 'Comunicação' },
-  { value: 'secretaria,educacional', label: 'Secretaria + Educacional' },
-  { value: 'secretaria,financeiro', label: 'Secretaria + Financeiro' },
-  { value: 'educacional,financeiro', label: 'Educacional + Financeiro' },
-  { value: 'secretaria,educacional,financeiro', label: 'Secretaria + Educacional + Financeiro' },
-  { value: 'secretaria,educacional,financeiro,comunicacao', label: 'Todos (com Comunicação)' },
+// Um módulo por caixa de marcar; `usuarios.modulos` guarda a lista separada por
+// vírgula ('secretaria,eventos') ou '*' para todos.
+const MODULOS = [
+  { key: 'secretaria', label: 'Secretaria' },
+  { key: 'educacional', label: 'Educacional' },
+  { key: 'financeiro', label: 'Financeiro' },
+  { key: 'comunicacao', label: 'Comunicação' },
+  { key: 'eventos', label: 'Eventos' },
+  { key: 'conversoes', label: 'Conversões' },
+  { key: 'abba-store', label: 'Abba Store' },
 ]
+
+function parseModulos(modulos: string): string[] {
+  return (modulos || '').split(',').map(m => m.trim()).filter(Boolean)
+}
+
+function rotuloModulos(modulos: string): string {
+  if (modulos === '*') return 'Todos os módulos'
+  const lista = parseModulos(modulos)
+  if (lista.length === 0) return 'Nenhum módulo'
+  return lista.map(k => MODULOS.find(m => m.key === k)?.label ?? k).join(' + ')
+}
+
+function alternarModulo(modulos: string, key: string): string {
+  const lista = parseModulos(modulos)
+  const nova = lista.includes(key) ? lista.filter(k => k !== key) : [...lista, key]
+  // Mantém a ordem da lista MODULOS para o valor salvo ficar estável
+  return MODULOS.map(m => m.key).filter(k => nova.includes(k)).join(',')
+}
 
 const emptyUser = { usuario: '', nome: '', email: '', senha: '', role: 'usuario', modulos: 'secretaria', perfil_id: null as number | null, ativo: true }
 const emptyPerfil = { nome: '', descricao: '', permissoes: [] as string[] }
@@ -342,6 +360,7 @@ export default function ConfiguracoesPage() {
     if (!form.usuario.trim() || !form.nome.trim()) return
     if (!editingUser && !form.senha.trim()) { flash('Senha é obrigatória para novos usuários.', 'err'); return }
     if (!editingUser && !form.email.trim()) { flash('E-mail é obrigatório para novos usuários.', 'err'); return }
+    if (!form.modulos.trim()) { flash('Selecione ao menos um módulo.', 'err'); return }
     setSavingUser(true)
     try {
       const method = editingUser ? 'PUT' : 'POST'
@@ -502,11 +521,9 @@ export default function ConfiguracoesPage() {
                 </div>
                 <div>
                   <label className={labelCls}>Módulos (pré-selecionado)</label>
-                  <select className={`${inputCls} disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                  <input className={`${inputCls} disabled:bg-gray-100 disabled:cursor-not-allowed`}
                     disabled={true}
-                    value={formNovoOperador.modulos}>
-                    {MODULOS_OPTS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
+                    value={rotuloModulos(formNovoOperador.modulos)} />
                   <p className="text-xs text-gray-400 mt-0.5">Módulo pré-selecionado (não pode ser alterado).</p>
                 </div>
               </div>
@@ -630,7 +647,7 @@ export default function ConfiguracoesPage() {
                         <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
                           @{u.usuario}
                           {perfilNome && <> · {perfilNome}</>}
-                          {!perfilNome && <> · {MODULOS_OPTS.find(m => m.value === u.modulos)?.label ?? u.modulos}</>}
+                          {!perfilNome && <> · {rotuloModulos(u.modulos)}</>}
                         </p>
                       </div>
                       <div className="flex gap-2 flex-shrink-0">
@@ -773,12 +790,28 @@ export default function ConfiguracoesPage() {
                     <option value="admin">Admin</option>
                   </select>
                 </div>
-                <div>
-                  <label className={labelCls}>Módulos</label>
-                  <select className={inputCls} value={formUser.modulos}
-                    onChange={e => setFormUser(f => ({ ...f, modulos: e.target.value }))}>
-                    {MODULOS_OPTS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
+              </div>
+              <div>
+                <label className={labelCls}>Módulos</label>
+                <div className="border border-gray-200 rounded-lg p-3 space-y-2">
+                  <label className="flex items-center gap-2 text-sm text-gray-700 font-medium">
+                    <input type="checkbox" className="w-4 h-4"
+                      checked={formUser.modulos === '*'}
+                      onChange={e => setFormUser(f => ({ ...f, modulos: e.target.checked ? '*' : '' }))} />
+                    Todos os módulos (inclui os que forem criados no futuro)
+                  </label>
+                  {formUser.modulos !== '*' && (
+                    <div className="grid grid-cols-2 gap-2 pl-6">
+                      {MODULOS.map(m => (
+                        <label key={m.key} className="flex items-center gap-2 text-sm text-gray-700">
+                          <input type="checkbox" className="w-4 h-4"
+                            checked={parseModulos(formUser.modulos).includes(m.key)}
+                            onChange={() => setFormUser(f => ({ ...f, modulos: alternarModulo(f.modulos, m.key) }))} />
+                          {m.label}
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-2">

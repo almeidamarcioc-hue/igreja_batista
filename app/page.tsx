@@ -156,6 +156,16 @@ function WorkspacePageContent() {
             bg="#831843"
           />
         )}
+        {hasModule('eventos') && (
+          <ModuleCard
+            onClick={() => router.push('/eventos')}
+            icon="📅"
+            title="Eventos"
+            desc="Agenda de eventos, responsáveis e ministérios de apoio"
+            accent="#F59E0B"
+            bg="#451A03"
+          />
+        )}
         {hasModule('comunicacao') && (
           <ModuleCard
             onClick={() => router.push('/comunicacao')}
