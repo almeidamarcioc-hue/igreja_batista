@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requirePermission, unauthorized } from '@/lib/guard'
+import { requireModule, unauthorized } from '@/lib/guard'
 import { atualizarMinisterioApoio, excluirMinisterioApoio } from '@/lib/eventos'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +14,7 @@ async function lerId(ctx: Ctx): Promise<number | null> {
 const naoEncontrado = () => NextResponse.json({ error: 'Ministério não encontrado' }, { status: 404 })
 
 export async function PUT(req: NextRequest, ctx: Ctx) {
-  if (!(await requirePermission(req, 'eventos'))) return unauthorized()
+  if (!(await requireModule(req, 'eventos'))) return unauthorized()
   const id = await lerId(ctx)
   if (!id) return naoEncontrado()
 
@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
 
 // Exclui se nunca usado; se já está em eventos, só desativa (preserva histórico).
 export async function DELETE(req: NextRequest, ctx: Ctx) {
-  if (!(await requirePermission(req, 'eventos'))) return unauthorized()
+  if (!(await requireModule(req, 'eventos'))) return unauthorized()
   const id = await lerId(ctx)
   if (!id) return naoEncontrado()
 

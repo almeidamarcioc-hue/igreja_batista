@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requirePermission, unauthorized } from '@/lib/guard'
+import { requireModule, unauthorized } from '@/lib/guard'
 import { listarEventos, criarEvento, getEvento, validarEvento } from '@/lib/eventos'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/eventos?periodo=proximos|passados|todos&ministerio_apoio_id=N
 export async function GET(req: NextRequest) {
-  const user = await requirePermission(req, 'eventos')
+  const user = await requireModule(req, 'eventos')
   if (!user) return unauthorized()
 
   try {
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/eventos
 export async function POST(req: NextRequest) {
-  const user = await requirePermission(req, 'eventos')
+  const user = await requireModule(req, 'eventos')
   if (!user) return unauthorized()
 
   try {

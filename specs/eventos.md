@@ -32,9 +32,10 @@ Criar evento grava evento e apoios numa única instrução (CTE); editar usa tra
 
 ## Acesso
 
-- Módulo `eventos` em `usuarios.modulos` (admin e `*` têm acesso).
-- APIs usam `requirePermission(req, 'eventos')`: perfis com permissões
-  granulares precisam de `eventos.visualizar/criar/editar/excluir`.
+- Basta ter o módulo `eventos` em `usuarios.modulos` (ou `*`), a mesma regra
+  do Financeiro: layout e APIs usam `requireModule(req, 'eventos')`.
+- As permissões do perfil (`eventos.criar` etc.) não são consultadas; quem tem
+  o módulo pode ver, criar, editar e excluir.
 
 ## API
 

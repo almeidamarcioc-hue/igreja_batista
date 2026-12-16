@@ -15,7 +15,7 @@ export default async function EventosLayout({ children }: { children: React.Reac
   if (!user || !user.ativo) redirect('/login')
 
   const modulos: string = user.modulos ?? ''
-  if (user.role !== 'admin' && modulos !== '*' && !modulos.split(',').map((m: string) => m.trim()).includes('eventos')) {
+  if (modulos !== '*' && !modulos.split(',').map((m: string) => m.trim()).includes('eventos')) {
     redirect('/')
   }
 

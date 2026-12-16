@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requirePermission, unauthorized } from '@/lib/guard'
+import { requireModule, unauthorized } from '@/lib/guard'
 import { listarMinisteriosApoio, criarMinisterioApoio } from '@/lib/eventos'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/eventos/ministerios-apoio?inativos=1
 export async function GET(req: NextRequest) {
-  if (!(await requirePermission(req, 'eventos'))) return unauthorized()
+  if (!(await requireModule(req, 'eventos'))) return unauthorized()
   try {
     const incluirInativos = req.nextUrl.searchParams.get('inativos') === '1'
     return NextResponse.json(await listarMinisteriosApoio(incluirInativos))
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/eventos/ministerios-apoio
 export async function POST(req: NextRequest) {
-  if (!(await requirePermission(req, 'eventos'))) return unauthorized()
+  if (!(await requireModule(req, 'eventos'))) return unauthorized()
   try {
     const body = await req.json().catch(() => null)
     const nome = typeof body?.nome === 'string' ? body.nome.trim().slice(0, 100) : ''
