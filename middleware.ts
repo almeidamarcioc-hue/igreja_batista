@@ -16,6 +16,8 @@ const PUBLIC_PATHS = [
   '/api/admin/check-usuario',
   '/api/apelo',
   '/api/oracao',
+  '/conecta',
+  '/api/conecta',
   '/api/init',
   '/_next',
   '/favicon',

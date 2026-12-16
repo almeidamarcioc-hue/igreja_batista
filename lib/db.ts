@@ -635,6 +635,69 @@ export async function initDb(): Promise<void> {
       ON CONFLICT (nome) DO NOTHING
     `
   }
+
+  // ── Conecta (negócios dos membros e vagas de emprego) ──
+  // Exibidos numa página pública (/conecta): autorizacao_divulgacao registra que
+  // a pessoa consentiu em ter seus contatos divulgados.
+  await sql`
+    CREATE TABLE IF NOT EXISTS negocios (
+      id SERIAL PRIMARY KEY,
+      nome VARCHAR(150) NOT NULL,
+      membro_nome VARCHAR(150) NOT NULL,
+      categoria VARCHAR(80) NOT NULL,
+      historico TEXT DEFAULT '',
+      logo TEXT DEFAULT '',
+      logo_atualizado_em TIMESTAMPTZ,
+      telefone VARCHAR(20) DEFAULT '',
+      email VARCHAR(200) DEFAULT '',
+      instagram VARCHAR(100) DEFAULT '',
+      site VARCHAR(200) DEFAULT '',
+      cidade VARCHAR(100) DEFAULT '',
+      autorizacao_divulgacao BOOLEAN NOT NULL DEFAULT FALSE,
+      ativo BOOLEAN NOT NULL DEFAULT TRUE,
+      criado_por_usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+      data_criacao TIMESTAMPTZ DEFAULT NOW(),
+      data_atualizacao TIMESTAMPTZ DEFAULT NOW()
+    )
+  `
+
+  // Produtos e serviços que cada negócio oferece
+  await sql`
+    CREATE TABLE IF NOT EXISTS negocio_itens (
+      id SERIAL PRIMARY KEY,
+      negocio_id INTEGER NOT NULL REFERENCES negocios(id) ON DELETE CASCADE,
+      tipo VARCHAR(10) NOT NULL DEFAULT 'produto' CHECK (tipo IN ('produto', 'servico')),
+      nome VARCHAR(150) NOT NULL,
+      descricao TEXT DEFAULT '',
+      preco VARCHAR(60) DEFAULT '',
+      ordem INTEGER NOT NULL DEFAULT 0
+    )
+  `
+  await sql`CREATE INDEX IF NOT EXISTS idx_negocio_itens_negocio ON negocio_itens (negocio_id, ordem)`
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS vagas (
+      id SERIAL PRIMARY KEY,
+      titulo VARCHAR(150) NOT NULL,
+      empresa VARCHAR(150) NOT NULL,
+      descricao TEXT DEFAULT '',
+      requisitos TEXT DEFAULT '',
+      tipo VARCHAR(20) NOT NULL DEFAULT 'clt' CHECK (tipo IN ('clt', 'pj', 'estagio', 'temporario', 'freelancer', 'outro')),
+      modalidade VARCHAR(20) NOT NULL DEFAULT 'presencial' CHECK (modalidade IN ('presencial', 'remoto', 'hibrido')),
+      local VARCHAR(150) DEFAULT '',
+      salario VARCHAR(100) DEFAULT '',
+      contato_nome VARCHAR(150) NOT NULL,
+      contato_telefone VARCHAR(20) DEFAULT '',
+      contato_email VARCHAR(200) DEFAULT '',
+      como_candidatar TEXT DEFAULT '',
+      data_expiracao DATE NOT NULL,
+      autorizacao_divulgacao BOOLEAN NOT NULL DEFAULT FALSE,
+      ativo BOOLEAN NOT NULL DEFAULT TRUE,
+      criado_por_usuario_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+      data_criacao TIMESTAMPTZ DEFAULT NOW(),
+      data_atualizacao TIMESTAMPTZ DEFAULT NOW()
+    )
+  `
 }
 
 // ─── Pastores──────────────────────────────────────────────────────────────

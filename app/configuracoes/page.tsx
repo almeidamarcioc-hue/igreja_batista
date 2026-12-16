@@ -44,7 +44,6 @@ const MODULOS_PERM = [
   { key: 'educacional', label: 'Educacional' },
   { key: 'financeiro', label: 'Financeiro' },
   { key: 'comunicacao', label: 'Comunicação' },
-  { key: 'eventos', label: 'Eventos' },
 ]
 
 const AREAS_COMUNICACAO = [
@@ -84,6 +83,7 @@ const MODULOS = [
   { key: 'financeiro', label: 'Financeiro' },
   { key: 'comunicacao', label: 'Comunicação' },
   { key: 'eventos', label: 'Eventos' },
+  { key: 'negocios', label: 'Negócios e Vagas' },
   { key: 'conversoes', label: 'Conversões' },
   { key: 'abba-store', label: 'Abba Store' },
 ]

@@ -166,6 +166,16 @@ function WorkspacePageContent() {
             bg="#451A03"
           />
         )}
+        {hasModule('negocios') && (
+          <ModuleCard
+            onClick={() => router.push('/negocios')}
+            icon="🤝"
+            title="Negócios e Vagas"
+            desc="Empresas, serviços e vagas de emprego dos irmãos"
+            accent="#14B8A6"
+            bg="#134E4A"
+          />
+        )}
         {hasModule('comunicacao') && (
           <ModuleCard
             onClick={() => router.push('/comunicacao')}
